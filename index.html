@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060d" />
+  <title>Queen of Flowers — ملكة الزهور</title>
+  <meta name="description" content="تجربة سينمائية تفاعلية — ملكة الزهور" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Marhey:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Three.js canvas background (stars / nebula / particles / glow) -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Moving fog overlay (DOM layer for depth) -->
+  <div class="fog-layer fog-far" aria-hidden="true"></div>
+  <div class="fog-layer fog-near" aria-hidden="true"></div>
+
+  <!-- Soft vignette + ambient glow -->
+  <div class="dof-layer" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="bloom-layer" id="bloom-layer" aria-hidden="true"></div>
+  <div class="lens-flare" id="lens-flare" aria-hidden="true"></div>
+  <div class="chroma-layer" id="chroma-layer" aria-hidden="true"></div>
+
+  <!-- Persistent experience controls -->
+  <div class="experience-controls">
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل أو كتم الصوت">
+      <span class="sound-icon" aria-hidden="true">♪</span>
+      <span class="sound-label">الصوت</span>
+    </button>
+  </div>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <section id="loader" class="screen active" aria-label="جارٍ التحميل">
+    <div class="loader-inner">
+      <svg class="vine-progress" viewBox="0 0 320 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="vineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2f5a3a" />
+            <stop offset="60%" stop-color="#7cc98a" />
+            <stop offset="100%" stop-color="#c8f0d0" />
+          </linearGradient>
+        </defs>
+        <path id="vine-stem" d="M10 60 C 60 20, 100 90, 150 45 S 250 20, 310 50" fill="none"
+          stroke="#1d3a25" stroke-width="6" stroke-linecap="round" />
+        <path id="vine-fill" d="M10 60 C 60 20, 100 90, 150 45 S 250 20, 310 50" fill="none"
+          stroke="url(#vineGrad)" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="600" stroke-dashoffset="600" />
+        <g id="vine-leaves"></g>
+        <g id="vine-bloom" class="vine-bloom" transform="translate(310,50)"></g>
+      </svg>
+      <p class="loader-text" id="loader-text">جارٍ تجهيز حديقة الملكة…</p>
+      <div class="loader-hint">٠ ٪</div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 1 — OPENING ============ -->
+  <section id="scene1" class="screen scene" aria-label="المشهد الافتتاحي">
+    <div class="stage-wrap">
+      <svg id="opening-svg" class="opening-svg" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="roseRed" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stop-color="#ffb0b6" />
+            <stop offset="35%" stop-color="#d63748" />
+            <stop offset="100%" stop-color="#5e0d18" />
+          </radialGradient>
+          <radialGradient id="roseRedDark" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stop-color="#e0747c" />
+            <stop offset="45%" stop-color="#a51f2e" />
+            <stop offset="100%" stop-color="#3c0610" />
+          </radialGradient>
+          <linearGradient id="tulipWhite" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="55%" stop-color="#f3ecf4" />
+            <stop offset="100%" stop-color="#d8c6dc" />
+          </linearGradient>
+          <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3c4" />
+            <stop offset="50%" stop-color="#e7c66a" />
+            <stop offset="100%" stop-color="#9a6f1e" />
+          </linearGradient>
+          <radialGradient id="diamondShine" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="40%" stop-color="#bfe6ff" />
+            <stop offset="100%" stop-color="#6aa8e8" />
+          </radialGradient>
+          <radialGradient id="roseSpecular" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="petalShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.45" />
+          </filter>
+        </defs>
+        <g id="g-leaves-back"></g>
+        <g id="g-circle"></g>
+        <g id="g-leaves-front"></g>
+        <g id="g-letter"></g>
+        <g id="g-crown"></g>
+        <g id="g-sparkles"></g>
+      </svg>
+    </div>
+
+    <div class="opening-text" id="opening-text" aria-live="polite"></div>
+
+    <div class="freeze-moment" id="freeze-moment" hidden>
+      <div class="emoji-bounce">🤔</div>
+      <p class="freeze-line" id="freeze-line"></p>
+    </div>
+
+    <button class="cta-glass" id="cta-discover" hidden>
+      <span>هيا لنكتشف السبب</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <button class="skip-btn" id="skip-intro" hidden>تخطّي</button>
+  </section>
+
+  <!-- ============ SCENE 2 — THE GAME ============ -->
+  <section id="scene2" class="screen scene" aria-label="إصلاح قلب الملكة" hidden>
+    <div class="game-hud" aria-live="polite">
+      <span class="game-hud__eyebrow">مهمة الحديقة الملكية</span>
+      <span class="game-hud__progress" id="heal-progress">شفاء القلب ٠ / ٤</span>
+    </div>
+
+    <div class="queen-wrap" id="queen-wrap">
+      <svg id="queen-rose" viewBox="-120 -180 240 280" aria-hidden="true">
+        <defs>
+          <radialGradient id="roseSpecular" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3c4" />
+            <stop offset="50%" stop-color="#e7c66a" />
+            <stop offset="100%" stop-color="#9a6f1e" />
+          </linearGradient>
+          <radialGradient id="diamondShine" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="40%" stop-color="#bfe6ff" />
+            <stop offset="100%" stop-color="#6aa8e8" />
+          </radialGradient>
+          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2f5a3a" />
+            <stop offset="100%" stop-color="#1d3a25" />
+          </linearGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="heart-wrap" id="heart-wrap">
+      <svg id="heart-svg" viewBox="-150 -150 300 300" aria-hidden="true">
+        <defs>
+          <!-- glass refractive gradient: dark edge → bright center → soft pink -->
+          <radialGradient id="heartGlass" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#ffb0b6" stop-opacity="0.95" />
+            <stop offset="35%" stop-color="#d63748" stop-opacity="0.88" />
+            <stop offset="75%" stop-color="#7c1422" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#3c0610" stop-opacity="0.95" />
+          </radialGradient>
+          <radialGradient id="heartInnerShadow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="60%" stop-color="#5e0d18" stop-opacity="0" />
+            <stop offset="100%" stop-color="#1a0206" stop-opacity="0.7" />
+          </radialGradient>
+          <radialGradient id="heartCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff3c4" stop-opacity="1" />
+            <stop offset="40%" stop-color="#ffb0b6" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#d63748" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="heartHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffb0b6" stop-opacity="0.55" />
+            <stop offset="55%" stop-color="#d63748" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#5e0d18" stop-opacity="0" />
+          </radialGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="heartBloom" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="10" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
+      <div class="heart-pulse-label" id="heart-pulse-label" hidden></div>
+    </div>
+
+    <div class="floaters" id="floaters" aria-hidden="true"></div>
+
+    <div class="bandage-hand" id="bandage-hand" hidden>
+      <svg id="bandage-svg" viewBox="-40 -28 80 56" aria-hidden="true">
+        <defs>
+          <linearGradient id="bandageGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3c4" />
+            <stop offset="35%" stop-color="#ffd97a" />
+            <stop offset="70%" stop-color="#e7c66a" />
+            <stop offset="100%" stop-color="#9a6f1e" />
+          </linearGradient>
+          <radialGradient id="bandageHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#e7c66a" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#9a6f1e" stop-opacity="0" />
+          </radialGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="note-overlay" id="note-overlay" hidden>
+      <div class="note-card glass" id="note-card"></div>
+    </div>
+
+    <div class="question-overlay" id="question-overlay" hidden>
+      <div class="question-card">
+        <svg id="talking-rose" viewBox="-80 -80 160 160" class="talking-rose" aria-hidden="true">
+          <defs>
+            <radialGradient id="roseSpecular" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="diamondShine" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="40%" stop-color="#bfe6ff" />
+              <stop offset="100%" stop-color="#6aa8e8" />
+            </radialGradient>
+            <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+        </svg>
+        <h2 class="question-text" id="question-text"></h2>
+        <div class="answers" id="answers"></div>
+        <p class="answer-feedback" id="answer-feedback" hidden></p>
+      </div>
+    </div>
+
+    <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ ENDING SCREEN ============ -->
+  <section id="ending" class="screen" aria-label="النهاية" hidden>
+    <div class="ending-content" id="ending-content"></div>
+  </section>
+
+  <div class="transition-layer" id="transition-layer" aria-hidden="true"></div>
+  <div class="flash-layer" id="flash-layer" aria-hidden="true"></div>
+
+  <!-- ============ CDN: Three.js (global build) + GSAP ============ -->
+  <!-- three r128 still ships a UMD/global build with examples/js addons -->
+  <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <!-- ============ APP (global namespace, no modules — works via file://) ============ -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/svg-library.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/scene1.js"></script>
+  <script src="js/scene2.js"></script>
+  <script src="js/ending.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
